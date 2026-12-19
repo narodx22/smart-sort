@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from smart_sort import category_for, sort_directory
+from smart_sort import LOG_FILENAME, category_for, sort_directory, undo_directory
 
 
 class SmartSortTests(unittest.TestCase):
@@ -37,6 +37,23 @@ class SmartSortTests(unittest.TestCase):
             self.assertTrue((images / "a.png").exists())
             self.assertTrue((images / "a_1.png").exists())
             self.assertTrue((root / ".env").exists())
+
+    def test_undo_restores_moved_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            photo = root / "pic.jpg"
+            photo.write_text("img", encoding="utf-8")
+
+            moves = sort_directory(root, dry_run=False)
+            self.assertEqual(len(moves), 1)
+            self.assertFalse(photo.exists())
+            self.assertTrue((root / LOG_FILENAME).exists())
+
+            restored = undo_directory(root)
+            self.assertEqual(len(restored), 1)
+            self.assertTrue(photo.exists())
+            self.assertFalse((root / "images").exists())
+            self.assertFalse((root / LOG_FILENAME).exists())
 
 
 if __name__ == "__main__":

@@ -22,6 +22,12 @@ Include dotfiles:
 python smart_sort.py . --include-hidden
 ```
 
+Undo the last sort in a directory:
+
+```sh
+python smart_sort.py ~/Downloads --undo
+```
+
 ## Categories
 
 - `images` — `.jpg`, `.jpeg`, `.png`, `.gif`, `.webp`, `.svg`, `.bmp`, `.ico`
